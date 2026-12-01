@@ -11,22 +11,17 @@ const port = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Initialize Gemini AI
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 
-// Helper function to clean markdown from response
 function cleanJsonResponse(text) {
-  // Remove markdown code blocks
   text = text.replace(/```json\n?/g, '').replace(/```\n?/g, '');
-  // Remove any leading/trailing whitespace
   text = text.trim();
   return text;
 }
 
-// Recommendation endpoint
 app.post('/api/recommend', async (req, res) => {
   try {
-    // Check if Google API key is configured
+   
     if (!process.env.GOOGLE_API_KEY) {
       console.error('Google API key is not configured');
       return res.status(500).json({ error: 'Google API key is not configured' });
@@ -40,7 +35,7 @@ app.post('/api/recommend', async (req, res) => {
 
     console.log('Received artists:', artists);
 
-    // Get the Gemini Pro model
+
     const model = genAI.getGenerativeModel({ 
       model: "gemini-2.0-flash",
       generationConfig: {
@@ -49,7 +44,6 @@ app.post('/api/recommend', async (req, res) => {
       }
     });
 
-    // Create a prompt for the AI
     const prompt = `Given these artists: ${artists.join(', ')}, recommend 1-5 similar artists.
     Return a JSON array of objects with these exact property names:
     {
@@ -89,7 +83,6 @@ app.post('/api/recommend', async (req, res) => {
   }
 });
 
-// Add a test endpoint
 app.get('/api/test', (req, res) => {
   res.json({ message: 'Backend server is running correctly' });
 });
